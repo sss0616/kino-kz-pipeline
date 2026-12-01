@@ -1,0 +1,8 @@
+venv/
+src/
+data/
+sql/
+docs/
+report/
+slides/
+airflow_home/
