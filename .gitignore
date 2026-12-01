@@ -2,3 +2,5 @@ venv/
 __pycache__/
 airflow_home/
 .DS_Store
+data/debug_page.png
+*.zip
