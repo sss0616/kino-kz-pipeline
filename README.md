@@ -34,17 +34,23 @@ Airflow DAG "kino_kz_pipeline" runs these 3 steps once a day (@daily)
 README.md
 requirements.txt
 airflow_dag.py             Airflow DAG: scrape -> clean -> load
+main.py                    runs the 3 steps without Airflow
+pytest.ini                 test settings
 .airflowignore             folders Airflow should not scan
 src/scraper.py             Playwright scraper
 src/cleaner.py             cleaning and Pandera validation
 src/loader.py              loading into SQLite
+src/analysis.py            SQL analysis and charts
+tests/                     pytest tests for every module
 sql/create_tables.sql      table schema
 sql/queries.sql            queries for results
 data/raw_sessions.csv      raw data from the website
 data/clean_sessions.csv    cleaned data
 data/output.db             SQLite database
 docs/data_dictionary.md    description of all columns
+docs/diagrams/             architecture and ER diagram
 docs/screenshots/          Airflow and SQLite screenshots
+figures/                   charts from src/analysis.py
 report/                    project report
 slides/                    presentation
 ```
@@ -70,6 +76,13 @@ Each step can be run alone from the project folder:
 python -m src.scraper      # creates data/raw_sessions.csv
 python -m src.cleaner      # creates data/clean_sessions.csv
 python -m src.loader       # creates or updates data/output.db
+```
+
+Or all three steps with one command (without Airflow):
+
+```bash
+python main.py                 # scrape, clean, load
+python main.py --skip-scrape   # clean and load the existing raw file
 ```
 
 Settings are at the top of `src/scraper.py`:
@@ -145,7 +158,14 @@ sqlite3 data/output.db < sql/queries.sql
 
 or open `data/output.db` in DB Browser for SQLite.
 
-## 8. Database schema
+## 8. Tests and analysis
+
+```bash
+pytest                      # 9 tests: parser, cleaner, loader, DAG structure
+python -m src.analysis      # statistics in the console + 4 charts in figures/
+```
+
+## 9. Database schema
 
 `sql/create_tables.sql` creates 4 tables:
 
@@ -159,7 +179,16 @@ or open `data/output.db` in DB Browser for SQLite.
 `sessions.movie_id` and `sessions.cinema_id` are foreign keys to `movies` and `cinemas`.
 All columns are described in `docs/data_dictionary.md`.
 
-## 9. Ethics
+## 10. Team
+
+| Part | Member | Files |
+|---|---|---|
+| 1. Scraping | Orynbayeva Symbat | src/scraper.py, tests/test_scraper.py |
+| 2. Cleaning | Zhaparov Bekzat | src/cleaner.py, docs/data_dictionary.md, tests/test_cleaner.py |
+| 3. Storage and analysis | Aman Yenglik | sql/, src/loader.py, src/analysis.py, tests/test_loader.py |
+| 4. Automation | Narbay Yersaiyn | airflow_dag.py, main.py, README.md, tests/test_dag.py |
+
+## 11. Ethics
 
 We only collect public schedule information, we do not log in and do not buy tickets.
 The scraper waits between pages and runs once a day, so it does not load the website.
